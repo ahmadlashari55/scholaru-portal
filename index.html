@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scholarship & Admission Alert Portal</title>
+  <meta name="description" content="Find scholarships & admissions with filters, alerts, Urdu content, and bookmarks." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b1020;--card:#121732;--ink:#e6e9ff;--muted:#aab0d6;--brand:#7c3aed;--brand-2:#22d3ee;--ok:#10b981;--warn:#f59e0b;--danger:#ef4444;--ring:rgba(124,58,237,.5);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;}
+    body{font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;background:linear-gradient(180deg,#090e1d, #0e1430 60%, #0b1020);color:var(--ink);}
+    a{color:inherit}
+    .container{max-width:1200px;margin:0 auto;padding:16px}
+    header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rgba(9,14,29,.9),rgba(9,14,29,.6));backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.06)}
+    .row{display:grid;gap:16px}
+    .grid{display:grid;gap:16px}
+    .grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    @media (max-width:1024px){.grid.cols-4{grid-template-columns:repeat(3,1fr)}}
+    @media (max-width:768px){.grid.cols-3,.grid.cols-4{grid-template-columns:repeat(2,1fr)} header .grid{grid-template-columns:1fr} .filters .grid{grid-template-columns:1fr 1fr} }
+    @media (max-width:520px){.grid.cols-2,.grid.cols-3,.grid.cols-4,.filters .grid{grid-template-columns:1fr}}
+    .card{background:linear-gradient(180deg,rgba(18,23,50,.8),rgba(18,23,50,.6));border:1px solid rgba(255,255,255,.07);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
+    .card.highlight{outline:2px solid var(--brand);}
+    .card .body{padding:16px}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(124,58,237,.15);color:#e0d4ff;font-weight:600;border:1px solid rgba(124,58,237,.35)}
+    .pill{padding:.5rem .75rem;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+    .muted{color:var(--muted)}
+    .brand{color:#e0d4ff}
+    .btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:.7rem 1rem;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));color:var(--ink);cursor:pointer}
+    .btn:hover{border-color:rgba(255,255,255,.28)}
+    .btn.primary{background:linear-gradient(180deg,var(--brand),#5b21b6);border-color:transparent}
+    .btn.ghost{background:transparent;border-color:rgba(255,255,255,.12)}
+    .btn.warn{background:linear-gradient(180deg,#f59e0b,#b45309);border-color:transparent}
+    .btn.ok{background:linear-gradient(180deg,#10b981,#065f46);border-color:transparent}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px}
+    .searchbar{display:flex;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:8px}
+    .searchbar input,.chip-input input, .field input, .field select{flex:1;background:transparent;border:none;outline:none;color:var(--ink);padding:.6rem .8rem}
+    .chip-input{display:flex;flex-wrap:wrap;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:8px}
+    .chip{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:.35rem .6rem;border-radius:999px}
+    .chip button{border:none;background:transparent;color:var(--muted);cursor:pointer}
+    .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);margin:10px 0}
+    .filters .field{display:flex;flex-direction:column;gap:6px}
+    .label{font-size:.85rem;color:var(--muted)}
+    .layout{display:grid;grid-template-columns:280px 1fr;gap:16px}
+    @media (max-width:992px){.layout{grid-template-columns:1fr}}
+    aside{position:sticky;top:76px;align-self:start}
+    .toast{position:fixed;right:16px;bottom:16px;padding:12px 14px;background:#121a3d;border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.45);display:none}
+    .toast.show{display:block}
+    .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;background:rgba(255,255,255,.06);padding:.12rem .3rem;border-radius:6px;border:1px solid rgba(255,255,255,.1)}
+    .rtl{direction:rtl}
+    .urdu{font-family:"Noto Nastaliq Urdu", serif}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .switch{display:inline-flex;align-items:center;gap:8px}
+    .switch input{appearance:none;width:42px;height:24px;background:#2b304f;border-radius:999px;position:relative;outline:2px solid transparent;outline-offset:2px;transition:all .2s}
+    .switch input:checked{background:linear-gradient(90deg,var(--brand),var(--brand-2))}
+    .switch input:before{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:999px;transition:all .2s}
+    .switch input:checked:before{left:21px}
+    .empty{border:1px dashed rgba(255,255,255,.15);border-radius:14px;padding:16px;text-align:center;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <a href="#content" class="sr-only">Skip to content</a>
+  <header>
+    <div class="container">
+      <div class="grid cols-4" style="align-items:center;">
+        <div style="display:flex;gap:10px;align-items:center">
+          <div class="badge" aria-label="Brand"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.77 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z" stroke="#c4b5fd"/></svg>ScholarU</div>
+          <span class="muted">Pakistan • Portal</span>
+        </div>
+        <div class="searchbar" role="search" aria-label="Search scholarships">
+          <input id="q" placeholder="Search: title, university, country, tags… (Press / )" autocomplete="off"/>
+          <button class="btn" id="btnSearch" title="Search"><span>Search</span></button>
+        </div>
+        <div class="toolbar" style="justify-content:flex-end">
+          <label class="switch" title="Dark mode">
+            <span class="label">Dark</span>
+            <input type="checkbox" id="darkSwitch" checked>
+          </label>
+          <label class="switch" title="Urdu / اردو">
+            <span class="label">اردو</span>
+            <input type="checkbox" id="urduSwitch">
+          </label>
+          <button class="btn ghost" id="btnBookmarks" title="My Bookmarks">Bookmarks</button>
+        </div>
+        <div class="toolbar" style="justify-content:flex-end">
+          <button class="btn primary" id="btnAlerts">Get Alerts (Email/SMS)</button>
+          <button class="btn" id="btnAdd">Add Listing</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="content" class="container" style="padding-top:18px">
+    <section class="grid cols-3">
+      <div class="card filters">
+        <div class="body">
+          <h2>Filters</h2>
+          <div class="grid cols-2">
+            <div class="field"><label class="label">Class/Degree</label>
+              <select id="fLevel">
+                <option value="">Any</option>
+                <option>Matric</option>
+                <option>Intermediate</option>
+                <option>Undergraduate</option>
+                <option>Graduate</option>
+                <option>PhD</option>
+                <option>Diploma</option>
+              </select>
+            </div>
+            <div class="field"><label class="label">Country</label>
+              <select id="fCountry"><option value="">Any</option><option>Pakistan</option><option>USA</option><option>UK</option><option>Turkey</option><option>China</option><option>Saudi Arabia</option><option>Germany</option></select>
+            </div>
+            <div class="field"><label class="label">Deadline before</label>
+              <input id="fDeadline" type="date" />
+            </div>
+            <div class="field"><label class="label">Minimum stipend (PKR/month)</label>
+              <input id="fStipend" type="number" min="0" step="1000" placeholder="0" />
+            </div>
+            <div class="field"><label class="label">Category</label>
+              <select id="fCategory"><option value="">Any</option><option>Merit</option><option>Need-based</option><option>Sports</option><option>Disability</option><option>Women</option><option>STEM</option></select>
+            </div>
+            <div class="field"><label class="label">Sort by</label>
+              <select id="fSort">
+                <option value="relevance">Relevance</option>
+                <option value="deadline">Deadline (Soonest)</option>
+                <option value="stipend">Stipend (Highest)</option>
+                <option value="new">Newest</option>
+              </select>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="chip-input" id="tagInput" aria-label="Keywords">
+            <!-- chips here -->
+            <input id="fTagInput" placeholder="Add keywords e.g., HEC, fully funded, hostel" />
+          </div>
+          <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" id="btnReset">Reset</button>
+            <button class="btn ok" id="btnApply">Apply</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="grid-column:span 2">
+        <div class="body">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <h2 style="margin:0">Scholarships & Admissions</h2>
+            <div class="muted" id="resultCount">0 results</div>
+          </div>
+          <div class="divider"></div>
+          <div id="list" class="grid cols-3"></div>
+          <div id="empty" class="empty" style="display:none">No results found. Try removing some filters.</div>
+          <div style="display:flex;justify-content:center;margin-top:16px;gap:8px">
+            <button class="btn" id="btnPrev" disabled>Prev</button>
+            <span class="pill" id="pageInfo">Page 1</span>
+            <button class="btn" id="btnNext">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid cols-3" style="margin-top:18px">
+      <div class="card"><div class="body">
+        <h3>Why ScholarU?</h3>
+        <ul class="muted" style="line-height:1.8">
+          <li>Focused on Pakistani students with Urdu content.</li>
+          <li>Smart alerts so you never miss deadlines.</li>
+          <li>Bookmark, compare, and export to CSV.</li>
+          <li>Works great on mobile. Installable PWA (future).</li>
+        </ul>
+      </div></div>
+      <div class="card"><div class="body">
+        <h3>Monetization</h3>
+        <p class="muted">Sponsored scholarships, test-prep/coaching ads, and featured placements. (Placeholder blocks below.)</p>
+        <div class="grid cols-2">
+          <div class="pill">🎯 Featured Sponsor</div>
+          <div class="pill">📣 Coaching Center Ad</div>
+        </div>
+      </div></div>
+      <div class="card"><div class="body">
+        <h3>Tips</h3>
+        <p class="muted">Use <span class="kbd">/</span> to focus search. Press <span class="kbd">b</span> to open bookmarks. Press <span class="kbd">?</span> for help.</p>
+        <button class="btn" id="btnHelp">Keyboard Shortcuts</button>
+      </div></div>
+    </section>
+  </main>
+
+  <!-- Modals -->
+  <dialog id="modalAlerts" style="border:none;border-radius:16px;background:#0b1020;color:var(--ink);width:min(92vw,520px)">
+    <form method="dialog" style="padding:16px">
+      <h3 style="margin-top:0">Get Alerts</h3>
+      <p class="muted">We'll notify you about new scholarships that match your filters. (Prototype only — no real emails/SMS sent.)</p>
+      <div class="grid cols-2">
+        <div class="field"><label class="label">Email</label><input id="alertEmail" type="email" placeholder="you@example.com"></div>
+        <div class="field"><label class="label">Phone (SMS)</label><input id="alertPhone" type="tel" placeholder="03xx xxxxxxx"></div>
+        <div class="field" style="grid-column:span 2"><label class="label">Keywords</label><input id="alertKeywords" placeholder="HEC, undergraduate, need-based"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <button class="btn ghost" value="cancel">Cancel</button>
+        <button class="btn ok" id="saveAlerts" value="default">Save Alerts</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modalAdd" style="border:none;border-radius:16px;background:#0b1020;color:var(--ink);width:min(96vw,720px)">
+    <form method="dialog" style="padding:16px">
+      <h3 style="margin-top:0">Add Scholarship/Admission (Client-side)</h3>
+      <div class="grid cols-3">
+        <div class="field"><label class="label">Title</label><input id="addTitle" required></div>
+        <div class="field"><label class="label">University/Org</label><input id="addOrg"></div>
+        <div class="field"><label class="label">Country</label><input id="addCountry" placeholder="Pakistan"></div>
+        <div class="field"><label class="label">Level</label><select id="addLevel"><option>Matric</option><option>Intermediate</option><option>Undergraduate</option><option>Graduate</option><option>PhD</option><option>Diploma</option></select></div>
+        <div class="field"><label class="label">Category</label><select id="addCategory"><option>Merit</option><option>Need-based</option><option>Sports</option><option>Disability</option><option>Women</option><option>STEM</option></select></div>
+        <div class="field"><label class="label">Deadline</label><input id="addDeadline" type="date"></div>
+        <div class="field"><label class="label">Stipend (PKR/mo)</label><input id="addStipend" type="number" min="0"></div>
+        <div class="field" style="grid-column:span 2"><label class="label">Tags (comma)</label><input id="addTags" placeholder="full, hostel, HEC"></div>
+        <div class="field" style="grid-column:span 3"><label class="label">URL</label><input id="addUrl" placeholder="https://..."></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <button class="btn ghost" value="cancel">Cancel</button>
+        <button class="btn ok" id="saveAdd" value="default">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modalBookmarks" style="border:none;border-radius:16px;background:#0b1020;color:var(--ink);width:min(96vw,820px)">
+    <form method="dialog" style="padding:16px">
+      <h3 style="margin-top:0">My Bookmarks</h3>
+      <div id="bookmarksWrap" class="grid cols-3"></div>
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <div class="toolbar">
+          <button class="btn" id="btnExport">Export CSV</button>
+          <label class="btn"><input type="file" id="importFile" accept=".csv" style="display:none">Import CSV</label>
+        </div>
+        <div class="toolbar">
+          <button class="btn ghost" value="cancel">Close</button>
+          <button class="btn warn" id="btnClearBookmarks">Clear All</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modalHelp" style="border:none;border-radius:16px;background:#0b1020;color:var(--ink);width:min(92vw,520px)">
+    <form method="dialog" style="padding:16px">
+      <h3 style="margin-top:0">Keyboard Shortcuts</h3>
+      <ul class="muted">
+        <li><span class="kbd">/</span> Focus search</li>
+        <li><span class="kbd">b</span> Open bookmarks</li>
+        <li><span class="kbd">?</span> This help</li>
+      </ul>
+      <div style="display:flex;justify-content:flex-end"><button class="btn ok" value="default">Okay</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // --- Data (seed) ---
+    const seed = [
+      {id:'sch-001', title:'HEC Need-Based Scholarship', org:'HEC Pakistan', country:'Pakistan', level:'Undergraduate', category:'Need-based', deadline:'2025-09-30', stipend:25000, tags:['HEC','tuition','hostel'], url:'https://hec.gov.pk'},
+      {id:'sch-002', title:'USTB China CSC Scholarship', org:'University of Science & Tech Beijing', country:'China', level:'Graduate', category:'Merit', deadline:'2025-12-15', stipend:60000, tags:['CSC','China','STEM','full'], url:'https://example.com'},
+      {id:'sch-003', title:'Turkey Burslari', org:'Turkiye Scholarships', country:'Turkey', level:'Undergraduate', category:'Merit', deadline:'2026-02-01', stipend:45000, tags:['Turkey','fully funded','hostel'], url:'https://turkiyeburslari.gov.tr'},
+      {id:'sch-004', title:'Punjab Education Endowment Fund', org:'PEEF', country:'Pakistan', level:'Intermediate', category:'Need-based', deadline:'2025-10-15', stipend:12000, tags:['PEEF','Punjab','matric','inter'], url:'https://peef.org.pk'},
+      {id:'sch-005', title:'Commonwealth Masters Scholarship', org:'Commonwealth', country:'UK', level:'Graduate', category:'Merit', deadline:'2025-11-05', stipend:90000, tags:['UK','Masters','Commonwealth'], url:'#'},
+      {id:'sch-006', title:'NUST Undergraduate Admissions', org:'NUST', country:'Pakistan', level:'Undergraduate', category:'Merit', deadline:'2025-08-31', stipend:0, tags:['Admission','NUST','engineering'], url:'https://nust.edu.pk'},
+      {id:'sch-007', title:'SIDB Sports Quota', org:'Some Uni', country:'Pakistan', level:'Undergraduate', category:'Sports', deadline:'2025-09-10', stipend:8000, tags:['sports','admission'], url:'#'},
+    ];
+
+    // --- State ---
+    const state = {
+      page: 1,
+      pageSize: 9,
+      query: '',
+      level: '', country: '', deadline: '', stipend: 0, category: '',
+      tags: [],
+      sort: 'relevance',
+      urdu: false,
+      dark: true,
+      data: [...seed],
+      bookmarks: load('bookmarks', []),
+      alerts: load('alerts', []),
+    };
+
+    // --- Utils (a bunch of small reusable functions) ---
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+    const byId = id => document.getElementById(id);
+    const save = (k,v)=>localStorage.setItem(k, JSON.stringify(v));
+    function load(k, fallback){ try{ return JSON.parse(localStorage.getItem(k)) ?? fallback }catch{ return fallback } }
+    const fmt = n => n?.toLocaleString?.('en-PK') ?? n;
+    const kebab = s => s?.toLowerCase?.().replace(/[^a-z0-9]+/g,'-')
+    const todayISO = ()=> new Date().toISOString().slice(0,10)
+    const daysLeft = (iso)=> Math.ceil((new Date(iso)- new Date())/86400000)
+    const clamp = (n,min,max)=> Math.max(min, Math.min(max, n))
+    const unique = arr => [...new Set(arr)]
+    const inTags = (tags, needles)=> needles.every(t=> tags.map(x=>x.toLowerCase()).includes(t.toLowerCase()))
+    function toast(msg){ const t = byId('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200) }
+    function openDialog(d){ d.showModal(); const onKey=(e)=>{ if(e.key==='Escape'){ d.close(); d.removeEventListener('keydown',onKey)} }; d.addEventListener('keydown', onKey) }
+
+    // i18n (English/Urdu)
+    const i18n = {
+      urdu: {
+        Filters:'فلٹرز', 'Class/Degree':'کلاس/ڈگری', Country:'ملک', 'Deadline before':'آخری تاریخ', 'Minimum stipend (PKR/month)':'کم ازکم وظیفہ (روپے/ماہ)', Category:'قسم', 'Sort by':'ترتیب', Any:'کوئی بھی', Relevance:'اہمیت', 'Deadline (Soonest)':'قریبی آخری تاریخ', 'Stipend (Highest)':'زیادہ وظیفہ', Newest:'نیا ترین', Keywords:'کلیدی الفاظ', Reset:'ری سیٹ', Apply:'لاگو کریں', 'Scholarships & Admissions':'اسکالرشپس اور داخلے', 'No results found. Try removing some filters.':'کوئی نتیجہ نہیں ملا۔ کچھ فلٹرز ہٹا کر دیکھیں۔', 'Get Alerts':'الارٹس حاصل کریں', 'Add Listing':'شامل کریں', 'My Bookmarks':'میرے بُک مارکس', 'Get Alerts (Email/SMS)':'الارٹس لیں (ای میل/ایس ایم ایس)'
+      }
+    }
+
+    // --- Rendering ---
+    function render(){
+      // toggle RTL for Urdu
+      document.documentElement.dir = state.urdu? 'rtl':'ltr';
+      document.body.classList.toggle('rtl', state.urdu)
+      document.body.classList.toggle('urdu', state.urdu)
+
+      // filter pipeline
+      let rows = state.data.filter(r=>{
+        const q = state.query.trim().toLowerCase();
+        const matchesQ = !q || [r.title,r.org,r.country,(r.tags||[]).join(' ')].join(' ').toLowerCase().includes(q)
+        const matchesLevel = !state.level || r.level===state.level
+        const matchesCountry = !state.country || r.country===state.country
+        const matchesDeadline = !state.deadline || (r.deadline && new Date(r.deadline) <= new Date(state.deadline))
+        const matchesStipend = !state.stipend || (r.stipend||0) >= Number(state.stipend)
+        const matchesCategory = !state.category || r.category===state.category
+        const matchesTags = !state.tags.length || inTags(r.tags||[], state.tags)
+        return matchesQ && matchesLevel && matchesCountry && matchesDeadline && matchesStipend && matchesCategory && matchesTags
+      })
+
+      // sort
+      rows.sort((a,b)=>{
+        if(state.sort==='deadline') return new Date(a.deadline||'2100-01-01') - new Date(b.deadline||'2100-01-01')
+        if(state.sort==='stipend') return (b.stipend||0) - (a.stipend||0)
+        if(state.sort==='new') return (b.createdAt||0) - (a.createdAt||0)
+        // relevance: simple score by query+stipend
+        const score = r=> ((r.stipend||0)/1000) + (state.query? (r.title.toLowerCase().includes(state.query.toLowerCase())?10:0):0)
+        return score(b)-score(a)
+      })
+
+      // paginate
+      const total = rows.length
+      const pages = Math.max(1, Math.ceil(total/state.pageSize))
+      state.page = clamp(state.page,1,pages)
+      const start = (state.page-1)*state.pageSize
+      const pageRows = rows.slice(start, start+state.pageSize)
+
+      // render list
+      const list = byId('list'); list.innerHTML=''
+      pageRows.forEach(r=> list.appendChild(card(r)))
+      byId('resultCount').textContent = `${fmt(total)} results`
+      byId('pageInfo').textContent = `Page ${state.page} / ${pages}`
+      byId('btnPrev').disabled = state.page<=1
+      byId('btnNext').disabled = state.page>=pages
+      byId('empty').style.display = total? 'none':'block'
+
+      // bookmarks badge in modal render later on open
+    }
+
+    function card(r){
+      const el = document.createElement('article'); el.className='card';
+      const dl = r.deadline? daysLeft(r.deadline):null
+      const soon = dl!=null && dl<=14
+      el.innerHTML = `
+        <div class="body">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <h3 style="margin:0">${escapeHtml(r.title)}</h3>
+            <button class="btn ghost" data-id="${r.id}" aria-label="Bookmark">★</button>
+          </div>
+          <div class="muted">${escapeHtml(r.org)} • ${escapeHtml(r.country)} • ${escapeHtml(r.level)}</div>
+          <div style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap">
+            ${(r.tags||[]).slice(0,5).map(t=>`<span class="pill">${escapeHtml(t)}</span>`).join('')}
+          </div>
+          <div class="grid cols-3">
+            <div><div class="label">Category</div><div>${r.category||'-'}</div></div>
+            <div><div class="label">Deadline</div><div>${r.deadline||'-'} ${soon?`<span class="badge" style="background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.45)">⏳ ${dl} days</span>`:''}</div></div>
+            <div><div class="label">Stipend</div><div>${r.stipend?`PKR ${fmt(r.stipend)}/mo`:'—'}</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="toolbar">
+            <a class="btn primary" href="${r.url||'#'}" target="_blank" rel="noopener">Open</a>
+            <button class="btn" data-share="${r.id}">Share</button>
+            <button class="btn" data-compare="${r.id}">Compare</button>
+          </div>
+        </div>`
+      // bookmark handler
+      el.querySelector('[data-id]').addEventListener('click',()=>toggleBookmark(r))
+      el.querySelector('[data-share]').addEventListener('click',()=>share(r))
+      el.querySelector('[data-compare]').addEventListener('click',()=>compare(r))
+      return el
+    }
+
+    function escapeHtml(str){ return (str||'').replace(/[&<>"]+/g, s=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[s])) }
+
+    // --- Bookmarks ---
+    function isBookmarked(id){ return state.bookmarks.some(b=>b.id===id) }
+    function toggleBookmark(r){
+      if(isBookmarked(r.id)) state.bookmarks = state.bookmarks.filter(b=>b.id!==r.id)
+      else state.bookmarks = [r, ...state.bookmarks]
+      save('bookmarks', state.bookmarks); toast(isBookmarked(r.id)?'Bookmarked':'Removed from bookmarks');
+      if(byId('modalBookmarks').open) renderBookmarks()
+    }
+    function renderBookmarks(){
+      const wrap = byId('bookmarksWrap'); wrap.innerHTML=''
+      if(!state.bookmarks.length){ wrap.innerHTML = `<div class="empty">No bookmarks yet.</div>`; return }
+      state.bookmarks.forEach(r=> wrap.appendChild(card(r)))
+    }
+
+    // --- Share / Compare (lightweight) ---
+    async function share(r){
+      const text = `${r.title} — ${r.org}\n${r.url||''}`
+      try{ if(navigator.share){ await navigator.share({title:r.title, text, url:r.url}); toast('Shared') } else { await navigator.clipboard.writeText(text); toast('Copied link') } }
+      catch{ toast('Share cancelled') }
+    }
+    function compare(r){ toast('Compare mode is a placeholder in this prototype.') }
+
+    // --- Alerts (simulated) ---
+    function saveAlert(){
+      const email = byId('alertEmail').value.trim();
+      const phone = byId('alertPhone').value.trim();
+      const keywords = byId('alertKeywords').value.trim();
+      if(!email && !phone){ toast('Enter email or phone'); return }
+      const rule = { id: 'al-'+Date.now(), email, phone, keywords, filters:{...state, data:undefined, bookmarks:undefined, alerts:undefined} }
+      state.alerts = [rule, ...state.alerts];
+      save('alerts', state.alerts); toast('Alerts saved!')
+      byId('modalAlerts').close()
+    }
+
+    // --- CSV Export/Import ---
+    function exportCSV(){
+      if(!state.bookmarks.length){ toast('No bookmarks to export'); return }
+      const keys = ['id','title','org','country','level','category','deadline','stipend','tags','url']
+      const rows = [keys.join(','), ...state.bookmarks.map(b=> keys.map(k=>{
+        let v = b[k]; if(Array.isArray(v)) v=v.join(';'); if(v==null) v='';
+        v = String(v).replaceAll('"','""');
+        return `"${v}"`
+      }).join(','))].join('\n')
+      const blob = new Blob([rows], {type:'text/csv'})
+      const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='bookmarks.csv'; a.click()
+    }
+    function importCSV(file){
+      const reader = new FileReader();
+      reader.onload = e=>{
+        const text = e.target.result; const lines = text.split(/\r?\n/).filter(Boolean); if(lines.length<2) return
+        const [header,...rest] = lines; const keys = header.split(',').map(s=>s.replaceAll('"','').trim())
+        const parse = line=>{
+          const cells = line.match(/\"(?:[^\"]|\"\")*\"|[^,]+/g) || []
+          const vals = cells.map(c=> c.replace(/^\"|\"$/g,'').replaceAll('""','"'))
+          const obj = {}; keys.forEach((k,i)=> obj[k]= vals[i] || '')
+          if(obj.tags) obj.tags = obj.tags.split(';').map(s=>s.trim()).filter(Boolean)
+          obj.stipend = Number(obj.stipend||0)
+          return obj
+        }
+        const items = rest.map(parse)
+        state.bookmarks = unique([...items, ...state.bookmarks].map(JSON.stringify)).map(JSON.parse)
+        save('bookmarks', state.bookmarks); renderBookmarks(); toast('Imported')
+      }
+      reader.readAsText(file)
+    }
+
+    // --- Events ---
+    function bind(){
+      // Search
+      byId('btnSearch').addEventListener('click', ()=>{ state.query = byId('q').value; state.page=1; render() })
+      byId('q').addEventListener('keydown', e=>{ if(e.key==='Enter'){ state.query=e.target.value; state.page=1; render() }} )
+
+      // Filters
+      byId('fLevel').addEventListener('change', e=>state.level=e.target.value)
+      byId('fCountry').addEventListener('change', e=>state.country=e.target.value)
+      byId('fDeadline').addEventListener('change', e=>state.deadline=e.target.value)
+      byId('fStipend').addEventListener('input', e=>state.stipend=e.target.value)
+      byId('fCategory').addEventListener('change', e=>state.category=e.target.value)
+      byId('fSort').addEventListener('change', e=>{state.sort=e.target.value; render()})
+
+      byId('btnApply').addEventListener('click', ()=>{state.page=1; render()})
+      byId('btnReset').addEventListener('click', ()=>{ Object.assign(state,{query:'',level:'',country:'',deadline:'',stipend:0,category:'',tags:[],page:1});
+        byId('q').value=''; $$('#tagInput .chip').forEach(c=>c.remove()); render() })
+
+      // Tag chips
+      byId('fTagInput').addEventListener('keydown', e=>{
+        if(e.key==='Enter' && e.target.value.trim()){ addChip(e.target.value.trim()); e.target.value=''; e.preventDefault() }
+        if(e.key==='Backspace' && !e.target.value){ const last = $$('#tagInput .chip').pop(); if(last){ last.remove(); state.tags.pop(); render() } }
+      })
+
+      // Pagination
+      byId('btnPrev').addEventListener('click', ()=>{ state.page--; render() })
+      byId('btnNext').addEventListener('click', ()=>{ state.page++; render() })
+
+      // Modals
+      byId('btnAlerts').addEventListener('click', ()=> openDialog(byId('modalAlerts')) )
+      byId('saveAlerts').addEventListener('click', (e)=>{ e.preventDefault(); saveAlert() })
+
+      byId('btnAdd').addEventListener('click', ()=> openDialog(byId('modalAdd')) )
+      byId('saveAdd').addEventListener('click', (e)=>{ e.preventDefault(); addListing() })
+
+      byId('btnBookmarks').addEventListener('click', ()=>{ renderBookmarks(); openDialog(byId('modalBookmarks')) })
+      byId('btnExport').addEventListener('click', (e)=>{ e.preventDefault(); exportCSV() })
+      byId('importFile').addEventListener('change', e=> importCSV(e.target.files[0]))
+      byId('btnClearBookmarks').addEventListener('click', (e)=>{ e.preventDefault(); state.bookmarks=[]; save('bookmarks',[]); renderBookmarks(); toast('Cleared') })
+
+      // Toggles
+      byId('urduSwitch').addEventListener('change', e=>{ state.urdu = e.target.checked; render() })
+      byId('darkSwitch').addEventListener('change', e=>{ state.dark = e.target.checked; document.body.style.background = state.dark? 'linear-gradient(180deg,#090e1d, #0e1430 60%, #0b1020)':'#f7f7fb'; document.body.style.color = state.dark? 'var(--ink)': '#111'; })
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', e=>{
+        if(e.key==='/'){ e.preventDefault(); byId('q').focus() }
+        if(e.key==='b'){ e.preventDefault(); byId('btnBookmarks').click() }
+        if(e.key==='?'){ e.preventDefault(); openDialog(byId('modalHelp')) }
+      })
+    }
+
+    function addChip(text){
+      if(state.tags.includes(text)) return
+      state.tags.push(text)
+      const chip = document.createElement('span'); chip.className='chip'; chip.innerHTML = `${escapeHtml(text)} <button aria-label="Remove">×</button>`
+      chip.querySelector('button').addEventListener('click', ()=>{ chip.remove(); state.tags = state.tags.filter(t=>t!==text); render() })
+      byId('tagInput').insertBefore(chip, byId('fTagInput'))
+      render()
+    }
+
+    // Add Listing (client-side only)
+    function addListing(){
+      const r = {
+        id: 'sch-'+Math.random().toString(36).slice(2,8),
+        title: byId('addTitle').value.trim(),
+        org: byId('addOrg').value.trim(),
+        country: byId('addCountry').value.trim()||'Pakistan',
+        level: byId('addLevel').value,
+        category: byId('addCategory').value,
+        deadline: byId('addDeadline').value||'',
+        stipend: Number(byId('addStipend').value||0),
+        tags: byId('addTags').value.split(',').map(s=>s.trim()).filter(Boolean),
+        url: byId('addUrl').value.trim(),
+        createdAt: Date.now(),
+      }
+      if(!r.title){ toast('Title is required'); return }
+      state.data = [r, ...state.data]; render(); byId('modalAdd').close(); toast('Listing added')
+    }
+
+    // Initial bind & render
+    bind(); render();
+
+    // Expose for console (dev)
+    window.__state = state
+  </script>
+</body>
+</html>
